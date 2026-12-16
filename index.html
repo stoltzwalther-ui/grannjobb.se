@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grannjobb</title>
+<meta name="description" content="Småjobb i grannskapet, utförda av ungdomar. Grannar lägger upp uppdrag, ungdomar från 13 år tar dem och får betalt via Swish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="logo"><i aria-hidden="true"></i>Grannjobb</div>
+    <nav id="nav" hidden aria-label="Vyer">
+      <button type="button" data-view="find" aria-current="page">Hitta jobb</button>
+      <button type="button" data-view="post">Lägg upp jobb</button>
+      <button type="button" data-view="mine">Mina jobb</button>
+      <button type="button" data-view="admin" id="tab-admin" hidden>Admin</button>
+    </nav>
+    <div class="user" id="userbox" hidden>
+      <span id="user-name"></span>
+      <button type="button" class="link" id="logout">Logga ut</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap intro">
+  <h1>Småjobb i grannskapet, utförda av ungdomar</h1>
+  <p>Grannar lägger upp uppdrag som snöskottning, gräsklippning eller hundpromenader. Ungdomar från 13 år tar jobbet, gör det och får betalt när beställaren godkänt. Kunden Swishar Grannjobb, och vi betalar ut 90 % till den som gjort jobbet.</p>
+</div>
+
+<div class="wrap">
+  <div id="banner" class="note" hidden></div>
+
+  <!-- Inloggning och registrering -->
+  <section id="view-auth" class="auth" hidden>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" role="tab" data-auth="login" aria-selected="true">Logga in</button>
+      <button type="button" role="tab" data-auth="register" aria-selected="false">Skapa konto</button>
+    </div>
+
+    <form id="login-form" novalidate>
+      <label>E-post <input id="l-email" type="email" autocomplete="email" required></label>
+      <label>Lösenord <input id="l-pass" type="password" autocomplete="current-password" required></label>
+      <div class="note" id="login-err" hidden></div>
+      <div class="actions">
+        <button class="btn" type="submit">Logga in</button>
+        <button class="btn ghost" type="button" id="forgot">Glömt lösenordet?</button>
+      </div>
+    </form>
+
+    <form id="register-form" novalidate hidden>
+      <label>Förnamn <span class="hint">Visas för andra på Grannjobb.</span>
+        <input id="r-name" autocomplete="given-name" maxlength="60" required>
+      </label>
+      <div class="row">
+        <label>Födelseår <span class="hint">Avgör vilka jobb du kan ta.</span>
+          <input id="r-year" type="number" inputmode="numeric" min="1900" required placeholder="2010">
+        </label>
+        <label>E-post
+          <input id="r-email" type="email" autocomplete="email" required>
+        </label>
+      </div>
+      <label>Lösenord <span class="hint">Minst 8 tecken.</span>
+        <input id="r-pass" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label class="check" id="r-guardian-row" hidden><input id="r-guardian" type="checkbox"> Jag är under 18 år och en förälder eller vårdnadshavare vet om att jag använder Grannjobb.</label>
+      <label class="check"><input id="r-terms" type="checkbox"> Jag har läst tipsen om trygghet och följer dem.</label>
+      <div class="note" id="register-err" hidden></div>
+      <div class="actions"><button class="btn" type="submit">Skapa konto</button></div>
+    </form>
+
+    <form id="reset-form" novalidate hidden>
+      <h2 class="section-h">Välj ett nytt lösenord</h2>
+      <label>Nytt lösenord <span class="hint">Minst 8 tecken.</span>
+        <input id="n-pass" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <div class="note" id="reset-err" hidden></div>
+      <div class="actions"><button class="btn" type="submit">Spara lösenord</button></div>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <section id="view-find" aria-label="Lediga jobb">
+      <div class="filters" id="filters"></div>
+      <div id="find-list"></div>
+    </section>
+
+    <section id="view-post" hidden aria-label="Lägg upp jobb">
+      <form id="post-form" novalidate>
+        <label>Vad behöver du hjälp med?
+          <input id="f-title" required maxlength="80" placeholder="Skotta uppfart och trappa">
+        </label>
+        <div class="row">
+          <label>Kategori <select id="f-cat"></select></label>
+          <label>Ersättning (kr)
+            <input id="f-price" type="number" min="20" max="5000" step="10" required placeholder="150">
+          </label>
+        </div>
+        <div class="row">
+          <label>Område <input id="f-area" required maxlength="40" placeholder="Bergsjön"></label>
+          <label>När <input id="f-when" type="date" required></label>
+        </div>
+        <div class="row">
+          <label>Lägsta ålder
+            <select id="f-age"><option value="13">13 år</option><option value="15" selected>15 år</option><option value="16">16 år</option><option value="18">18 år</option></select>
+          </label>
+          <label>Uppskattad tid
+            <select id="f-dur"><option>30 min</option><option selected>1 timme</option><option>2 timmar</option><option>Halv dag</option></select>
+          </label>
+        </div>
+        <div class="split" id="f-split">Ange en ersättning så ser du hur den fördelas.</div>
+        <label>Beskrivning <span class="hint">Skriv vad som ska göras och om redskap finns. Ange aldrig portkod här.</span>
+          <textarea id="f-desc" maxlength="500" placeholder="Ca 15 meter uppfart. Spade och sandlåda finns vid garaget."></textarea>
+        </label>
+        <label class="check"><input id="f-ok" type="checkbox"> Jag Swishar hela beloppet till Grannjobb när jobbet är utfört och godkänt. Den som gjort jobbet får 90 % och Grannjobb behåller 10 % i serviceavgift.</label>
+        <div id="form-err" class="note" hidden></div>
+        <div class="actions"><button class="btn" type="submit" id="f-submit">Publicera jobbet</button></div>
+      </form>
+    </section>
+
+    <section id="view-mine" hidden aria-label="Mina jobb">
+      <div id="mine-list"></div>
+    </section>
+
+    <section id="view-admin" hidden aria-label="Admin">
+      <div id="admin-list"></div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h2>Dina intäkter</h2>
+        <div class="earn" id="earn">0 kr</div>
+        <div class="earn-sub" id="earn-sub">Ta ditt första jobb för att börja tjäna.</div>
+      </div>
+      <div class="panel">
+        <h2>Ditt Swishnummer</h2>
+        <div class="earn-sub" id="swish-status"></div>
+        <div class="swish-row">
+          <input id="swish-in" inputmode="tel" autocomplete="tel" placeholder="070-123 45 67" aria-label="Ditt Swishnummer">
+          <button class="btn" type="button" id="swish-save">Spara</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Så funkar det</h2>
+        <ul>
+          <li>En granne lägger upp ett jobb med pris och datum.</li>
+          <li>Du tar jobbet och kommer överens om detaljer.</li>
+          <li>Du markerar jobbet som klart.</li>
+          <li>Grannen godkänner och Swishar hela beloppet till Grannjobb.</li>
+          <li>Grannjobb behåller 10 % i serviceavgift och Swishar 90 % till dig.</li>
+        </ul>
+      </div>
+      <div class="panel" id="safety">
+        <h2>Trygghet</h2>
+        <ul>
+          <li>13–15 år: bara lätta jobb, max 2 timmar en skoldag.</li>
+          <li>Berätta alltid för en vuxen vart du går.</li>
+          <li>Gå aldrig in i någons hem om det inte är överenskommet.</li>
+          <li>Inga farliga redskap eller arbete på tak.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
